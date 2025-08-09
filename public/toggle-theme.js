@@ -1,19 +1,16 @@
-const primaryColorScheme = ""; // "light" | "dark"
-
-// Get theme data from local storage
+// 修改1: 更新主题名称
+const primaryColorScheme = ""; // "skyblue" | "lightgreen"
 const currentTheme = localStorage.getItem("theme");
 
 function getPreferTheme() {
-  // return theme value in local storage if it is set
   if (currentTheme) return currentTheme;
-
-  // return primary color scheme if it is set
   if (primaryColorScheme) return primaryColorScheme;
-
-  // return user device's prefer color scheme
+  
+  // 修改2: 将系统偏好映射到新主题
+  // 这里假设系统深色模式对应天蓝，浅色模式对应浅绿
   return window.matchMedia("(prefers-color-scheme: dark)").matches
-    ? "dark"
-    : "light";
+    ? "skyblue"
+    : "lightgreen";
 }
 
 let themeValue = getPreferTheme();
@@ -24,53 +21,44 @@ function setPreference() {
 }
 
 function reflectPreference() {
+  // 修改3: 更新HTML属性
   document.firstElementChild.setAttribute("data-theme", themeValue);
-
-  document.querySelector("#theme-btn")?.setAttribute("aria-label", themeValue);
-
-  // Get a reference to the body element
+  
+  // 修改4: 更新按钮标签
+  const themeName = themeValue === "skyblue" ? "天蓝主题" : "浅绿主题";
+  document.querySelector("#theme-btn")?.setAttribute("aria-label", themeName);
+  
+  // 移动端主题色设置保持不变
   const body = document.body;
-
-  // Check if the body element exists before using getComputedStyle
   if (body) {
-    // Get the computed styles for the body element
-    const computedStyles = window.getComputedStyle(body);
-
-    // Get the background color property
-    const bgColor = computedStyles.backgroundColor;
-
-    // Set the background color in <meta theme-color ... />
+    const bgColor = window.getComputedStyle(body).backgroundColor;
     document
       .querySelector("meta[name='theme-color']")
       ?.setAttribute("content", bgColor);
   }
 }
 
-// set early so no page flashes / CSS is made aware
 reflectPreference();
 
 window.onload = () => {
   function setThemeFeature() {
-    // set on load so screen readers can get the latest value on the button
     reflectPreference();
-
-    // now this script can find and listen for clicks on the control
+    
+    // 修改5: 更新切换逻辑
     document.querySelector("#theme-btn")?.addEventListener("click", () => {
-      themeValue = themeValue === "light" ? "dark" : "light";
+      themeValue = themeValue === "skyblue" ? "lightgreen" : "skyblue";
       setPreference();
     });
   }
 
   setThemeFeature();
-
-  // Runs on view transitions navigation
   document.addEventListener("astro:after-swap", setThemeFeature);
 };
 
-// sync with system changes
+// 修改6: 更新系统偏好监听
 window
   .matchMedia("(prefers-color-scheme: dark)")
   .addEventListener("change", ({ matches: isDark }) => {
-    themeValue = isDark ? "dark" : "light";
+    themeValue = isDark ? "skyblue" : "lightgreen";
     setPreference();
   });
